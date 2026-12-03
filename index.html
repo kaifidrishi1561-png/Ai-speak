@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>index.html</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp Hindi/English text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+        }
+        /* Custom Range Slider Styling for Dark Glass Theme */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.25);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #6366f1;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.65);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Speaking Pulse Animation */
+        @keyframes soundwave {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+        .wave-bar {
+            animation: soundwave 0.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500/30 selection:text-indigo-200 relative overflow-x-hidden">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-32 w-96 h-96 bg-emerald-600/15 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Top Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Fallback Modal if Sandboxed iFrame Blocks Direct Download -->
+    <div id="fallback-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-700/80 text-slate-100">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-white">Save index.html File</h3>
+                <button type="button" id="close-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            <p class="text-sm text-slate-300 mb-4">
+                Agar browser preview sandbox ne automatic download ko roka hai, toh neeche diye gaye button se poora HTML code copy karein aur apne device mein <code class="px-1.5 py-0.5 bg-slate-800 rounded text-indigo-300 font-semibold">index.html</code> naam se save karein:
+            </p>
+            <textarea id="fallback-code-box" rows="6" readonly class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs font-mono text-slate-300 outline-none mb-4"></textarea>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" id="copy-code-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-950/50 transition-all cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy Full HTML Code</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-5xl mx-auto px-4 py-6 sm:py-10 flex-grow">
+        
+        <!-- Header Section -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-950/60 border border-indigo-400/30 shrink-0">
+                    <!-- Speaker / Code Icon SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">index.html</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">Type in English &mdash; Live Word Speak, Auto Hindi Translation &amp; Bilingual Voice</p>
+                </div>
+            </div>
+
+            <!-- Live Status Indicator & Prominent Green Download Button -->
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                <div id="status-badge" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/80 shadow-sm">
+                    <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <span id="status-text" class="text-xs font-medium text-slate-300">Ready to Speak</span>
+                    <!-- Animated Sound Wave (Hidden when idle) -->
+                    <div id="sound-wave" class="hidden items-center gap-0.5 h-4 ml-1">
+                        <span class="wave-bar w-0.5 bg-indigo-400 rounded-full"></span>
+                        <span class="wave-bar w-0.5 bg-indigo-400 rounded-full"></span>
+                        <span class="wave-bar w-0.5 bg-indigo-400 rounded-full"></span>
+                        <span class="wave-bar w-0.5 bg-indigo-400 rounded-full"></span>
+                    </div>
+                </div>
+
+                <!-- Direct Download index.html Button -->
+                <button type="button" id="download-app-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition-all cursor-pointer" title="Download standalone index.html file">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download index.html</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Glassmorphism Workspace Card -->
+        <div class="bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl shadow-black/50 border border-slate-800/90 overflow-hidden">
+            
+            <!-- Top Toolbar: Live Mode Toggle, Auto-Translate Toggle & Quick Sample Prompts -->
+            <div class="bg-slate-900/90 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                    <!-- Live Word Speak Toggle -->
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none group">
+                        <div class="relative">
+                            <input type="checkbox" id="live-word-toggle" class="sr-only peer" checked>
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                        </div>
+                        <div>
+                            <span class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-indigo-400 transition-colors">Live Word Speak</span>
+                            <span class="hidden md:inline text-xs text-slate-400 ml-1">(Space)</span>
+                        </div>
+                    </label>
+
+                    <!-- Auto-Translate Toggle -->
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none group">
+                        <div class="relative">
+                            <input type="checkbox" id="auto-translate-toggle" class="sr-only peer" checked>
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </div>
+                        <div>
+                            <span class="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-emerald-400 transition-colors">Auto Translate (EN &rarr; HI)</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Quick Sample & Clear Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="sample-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors cursor-pointer">
+                        English Sample
+                    </button>
+                    <button type="button" id="clear-btn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition-colors cursor-pointer" title="Clear All Text">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dual-Panel Workspace: English Input & Hindi Translation -->
+            <div class="p-4 sm:p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                    
+                    <!-- Left/Top Panel: English Input -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                                English Input
+                            </span>
+                            <span class="text-[11px] text-slate-400">Type &amp; press Space</span>
+                        </div>
+
+                        <textarea 
+                            id="text-input" 
+                            rows="6" 
+                            placeholder="Type anything in English here... (e.g., Hello, how are you? Press Space to hear each word and see live Hindi translation)"
+                            class="w-full flex-grow rounded-2xl border border-slate-700/80 bg-slate-950/60 p-4 text-base text-slate-100 placeholder:text-slate-500 focus:bg-slate-950/90 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition-all resize-y leading-relaxed"
+                        ></textarea>
+                        
+                        <!-- Bottom Info inside English Panel -->
+                        <div class="flex items-center justify-between mt-2 px-1 text-xs text-slate-400">
+                            <div id="last-spoken-preview" class="truncate max-w-[65%]">
+                                Last spoken: <span id="last-word-text" class="font-medium text-indigo-400">-</span>
+                            </div>
+                            <div>
+                                <span id="word-count" class="text-slate-300 font-medium">0</span> words &bull; <span id="char-count" class="text-slate-300 font-medium">0</span> chars
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right/Bottom Panel: Hindi Translation -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center justify-between mb-2 px-1 gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5 truncate">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                                Hindi Translation (हिन्दी अनुवाद)
+                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" id="translate-now-btn" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-all cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                                    </svg>
+                                    <span>Translate Now</span>
+                                </button>
+                                <button type="button" id="copy-hindi-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer" title="Copy Hindi Translation">
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea 
+                            id="hindi-output" 
+                            rows="6" 
+                            placeholder="यहाँ हिन्दी अनुवाद दिखाई देगा... (आप इसे एडिट भी कर सकते हैं)"
+                            class="w-full flex-grow rounded-2xl border border-emerald-500/30 bg-slate-950/60 p-4 text-base text-slate-100 placeholder:text-slate-500 focus:bg-slate-950/90 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition-all resize-y leading-relaxed"
+                        ></textarea>
+
+                        <!-- Bottom Info inside Hindi Panel -->
+                        <div class="flex items-center justify-between mt-2 px-1 text-xs text-slate-400">
+                            <span id="translate-status" class="truncate text-slate-400">Ready</span>
+                            <div>
+                                <span id="hindi-char-count" class="text-slate-300 font-medium">0</span> chars
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Voice & Audio Controls Grid (4 Columns on Desktop) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
+                    
+                    <!-- English Voice Selector -->
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
+                        <label for="en-voice-select" class="block text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1.5">English Voice</label>
+                        <select id="en-voice-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 truncate">
+                            <option value="">Loading voices...</option>
+                        </select>
+                    </div>
+
+                    <!-- Hindi Voice Selector -->
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800">
+                        <label for="hi-voice-select" class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5">Hindi Voice (हिन्दी)</label>
+                        <select id="hi-voice-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-medium text-slate-200 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 truncate">
+                            <option value="">Loading voices...</option>
+                        </select>
+                    </div>
+
+                    <!-- Speed (Rate) Slider -->
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="rate-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Speed (Rate)</label>
+                            <span id="rate-value" class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">1.0x</span>
+                        </div>
+                        <input type="range" id="rate-slider" min="0.5" max="2" step="0.1" value="1" class="w-full my-1">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>0.5x</span>
+                            <span>Normal</span>
+                            <span>2.0x</span>
+                        </div>
+                    </div>
+
+                    <!-- Pitch Slider -->
+                    <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="pitch-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Voice Pitch</label>
+                            <span id="pitch-value" class="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">1.0</span>
+                        </div>
+                        <input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1" class="w-full my-1">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>0.5</span>
+                            <span>Normal</span>
+                            <span>2.0</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Playback Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3 mt-6">
+                    <!-- Speak English Button -->
+                    <button type="button" id="speak-en-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold px-5 py-3.5 rounded-2xl shadow-lg shadow-indigo-950/60 border border-indigo-400/20 transition-all cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Speak English</span>
+                    </button>
+
+                    <!-- Speak Hindi Button -->
+                    <button type="button" id="speak-hi-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold px-5 py-3.5 rounded-2xl shadow-lg shadow-emerald-950/60 border border-emerald-400/20 transition-all cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Speak Hindi</span>
+                    </button>
+
+                    <!-- Speak Both (English + Hindi) Button -->
+                    <button type="button" id="speak-both-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-500 active:scale-[0.99] text-white font-semibold px-5 py-3.5 rounded-2xl shadow-lg shadow-violet-950/60 border border-violet-400/20 transition-all cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                        </svg>
+                        <span>Speak Both (EN + HI)</span>
+                    </button>
+
+                    <!-- Pause / Resume Button -->
+                    <button type="button" id="pause-btn" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-35 disabled:pointer-events-none text-slate-950 font-semibold px-4 py-3.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                        <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                        <span id="pause-btn-text">Pause</span>
+                    </button>
+
+                    <!-- Stop Button -->
+                    <button type="button" id="stop-btn" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 disabled:opacity-35 disabled:pointer-events-none text-white font-semibold px-4 py-3.5 rounded-2xl shadow-sm transition-all cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd" />
+                        </svg>
+                        <span>Stop</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Helpful Tip Footer -->
+        <p class="text-center text-xs text-slate-500 mt-6">
+            Tip: English mein type karein &mdash; har word ke baad <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300 font-sans">Space</kbd> dabane par wo bolega aur automatic Hindi mein translate bhi hoga.
+        </p>
+
+    </main>
+
+    <script>
+        /**
+         * index.html — Bilingual Voice & English-to-Hindi Real-Time Translator
+         * Uses Web Speech API (window.speechSynthesis), MyMemory API & Offline Dictionary Fallback
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!('speechSynthesis' in window)) {
+                showToast('Aapka browser Web Speech API support nahi karta.', 'error');
+            }
+
+            const synth = window.speechSynthesis;
+
+            // Offline fallback dictionary for common English words & phrases
+            const OFFLINE_DICT = {
+                'hello': 'नमस्ते',
+                'hi': 'नमस्ते',
+                'how are you': 'आप कैसे हैं?',
+                'i am fine': 'मैं ठीक हूँ',
+                'thank you': 'धन्यवाद',
+                'thanks': 'धन्यवाद',
+                'good morning': 'सुप्रभात',
+                'good afternoon': 'नमस्कार',
+                'good evening': 'शुभ संध्या',
+                'good night': 'शुभ रात्रि',
+                'welcome': 'स्वागत है',
+                'please': 'कृपया',
+                'sorry': 'माफ़ कीजिये',
+                'yes': 'हाँ',
+                'no': 'नहीं',
+                'what is your name': 'आपका नाम क्या है?',
+                'my name is': 'मेरा नाम है',
+                'water': 'पानी',
+                'food': 'खाना',
+                'help': 'मदद',
+                'love': 'प्यार',
+                'friend': 'दोस्त',
+                'computer': 'कंप्यूटर',
+                'today': 'आज',
+                'tomorrow': 'कल',
+                'very good': 'बहुत अच्छा'
+            };
+
+            // DOM Elements
+            const textInput = document.getElementById('text-input');
+            const hindiOutput = document.getElementById('hindi-output');
+            const liveWordToggle = document.getElementById('live-word-toggle');
+            const autoTranslateToggle = document.getElementById('auto-translate-toggle');
+            const translateNowBtn = document.getElementById('translate-now-btn');
+            const translateStatus = document.getElementById('translate-status');
+            const copyHindiBtn = document.getElementById('copy-hindi-btn');
+
+            const enVoiceSelect = document.getElementById('en-voice-select');
+            const hiVoiceSelect = document.getElementById('hi-voice-select');
+            const rateSlider = document.getElementById('rate-slider');
+            const rateValue = document.getElementById('rate-value');
+            const pitchSlider = document.getElementById('pitch-slider');
+            const pitchValue = document.getElementById('pitch-value');
+
+            const speakEnBtn = document.getElementById('speak-en-btn');
+            const speakHiBtn = document.getElementById('speak-hi-btn');
+            const speakBothBtn = document.getElementById('speak-both-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const pauseBtnText = document.getElementById('pause-btn-text');
+            const stopBtn = document.getElementById('stop-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const sampleBtn = document.getElementById('sample-btn');
+            const downloadAppBtn = document.getElementById('download-app-btn');
+
+            const fallbackModal = document.getElementById('fallback-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const fallbackCodeBox = document.getElementById('fallback-code-box');
+            const copyCodeBtn = document.getElementById('copy-code-btn');
+
+            const wordCountEl = document.getElementById('word-count');
+            const charCountEl = document.getElementById('char-count');
+            const hindiCharCountEl = document.getElementById('hindi-char-count');
+            const lastWordTextEl = document.getElementById('last-word-text');
+            const statusDot = document.getElementById('status-dot');
+            const statusText = document.getElementById('status-text');
+            const soundWave = document.getElementById('sound-wave');
+
+            let allVoices = [];
+            let isPaused = false;
+            let previousText = '';
+            let speechQueue = []; // Array of { text: string, lang: 'en' | 'hi' }
+            let isQueuePlaying = false;
+            let translateDebounceTimer = null;
+            let activeTranslateController = null;
+            let lastTranslatedQuery = '';
+            window.currentUtterance = null; // Prevent browser garbage collection cutoff
+
+            /**
+             * Toast Notification Helper (Replaces alert)
+             */
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = type === 'error' 
+                    ? 'bg-rose-600 text-white border-rose-400/30' 
+                    : 'bg-slate-800 text-slate-100 border-slate-700';
+                
+                toast.className = `${colors} border px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium transition-all duration-300 transform translate-y-0 opacity-100`;
+                toast.textContent = message;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3200);
+            }
+
+            /**
+             * Populate Separate English and Hindi Voice Dropdowns
+             */
+            function populateVoices() {
+                allVoices = synth.getVoices();
+                if (allVoices.length === 0) return;
+
+                const prevEn = enVoiceSelect.value;
+                const prevHi = hiVoiceSelect.value;
+
+                // English Voices (Prioritize en-IN, en-US, en-GB)
+                let enVoices = allVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
+                if (enVoices.length === 0) enVoices = allVoices;
+
+                enVoices.sort((a, b) => {
+                    const score = (v) => {
+                        const l = v.lang.toLowerCase();
+                        if (l.includes('en-in')) return 1;
+                        if (l.includes('en-us')) return 2;
+                        if (l.includes('en-gb')) return 3;
+                        return 4;
+                    };
+                    return score(a) - score(b);
+                });
+
+                enVoiceSelect.innerHTML = '';
+                enVoices.forEach(voice => {
+                    const opt = document.createElement('option');
+                    opt.value = voice.name;
+                    opt.textContent = `${voice.name} (${voice.lang})`;
+                    enVoiceSelect.appendChild(opt);
+                });
+
+                if (prevEn && enVoices.some(v => v.name === prevEn)) {
+                    enVoiceSelect.value = prevEn;
+                }
+
+                // Hindi Voices (Prioritize hi-IN)
+                const hiVoices = allVoices.filter(v => v.lang.toLowerCase().includes('hi'));
+                hiVoiceSelect.innerHTML = '';
+
+                if (hiVoices.length > 0) {
+                    hiVoices.forEach(voice => {
+                        const opt = document.createElement('option');
+                        opt.value = voice.name;
+                        opt.textContent = `${voice.name} (${voice.lang})`;
+                        hiVoiceSelect.appendChild(opt);
+                    });
+                    if (prevHi && hiVoices.some(v => v.name === prevHi)) {
+                        hiVoiceSelect.value = prevHi;
+                    }
+                } else {
+                    const defaultOpt = document.createElement('option');
+                    defaultOpt.value = '__default_hi__';
+                    defaultOpt.textContent = 'Default Hindi (hi-IN fallback)';
+                    hiVoiceSelect.appendChild(defaultOpt);
+
+                    allVoices.slice(0, 10).forEach(voice => {
+                        const opt = document.createElement('option');
+                        opt.value = voice.name;
+                        opt.textContent = `${voice.name} (${voice.lang})`;
+                        hiVoiceSelect.appendChild(opt);
+                    });
+                }
+            }
+
+            populateVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = populateVoices;
+            }
+            setTimeout(populateVoices, 250);
+            setTimeout(populateVoices, 1000);
+
+            /**
+             * Update UI Status (Idle, Speaking, Paused)
+             */
+            function updateUIState(state, label = 'Speaking...') {
+                if (state === 'speaking') {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-400 animate-ping';
+                    statusText.textContent = label;
+                    statusText.className = 'text-xs font-semibold text-indigo-300';
+                    soundWave.classList.remove('hidden');
+                    soundWave.classList.add('flex');
+                    pauseBtn.disabled = false;
+                    stopBtn.disabled = false;
+                    pauseBtnText.textContent = 'Pause';
+                    isPaused = false;
+                } else if (state === 'paused') {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                    statusText.textContent = 'Paused';
+                    statusText.className = 'text-xs font-semibold text-amber-300';
+                    soundWave.classList.add('hidden');
+                    soundWave.classList.remove('flex');
+                    pauseBtnText.textContent = 'Resume';
+                    isPaused = true;
+                } else {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                    statusText.textContent = 'Ready to Speak';
+                    statusText.className = 'text-xs font-medium text-slate-300';
+                    soundWave.classList.add('hidden');
+                    soundWave.classList.remove('flex');
+                    pauseBtn.disabled = true;
+                    stopBtn.disabled = true;
+                    pauseBtnText.textContent = 'Pause';
+                    isPaused = false;
+                }
+            }
+
+            /**
+             * Offline Dictionary Lookup Fallback when network is unavailable
+             */
+            function offlineTranslateFallback(text) {
+                const normalized = text.toLowerCase().replace(/[.!?]+$/g, '').trim();
+                if (OFFLINE_DICT[normalized]) {
+                    return OFFLINE_DICT[normalized];
+                }
+                // Word-by-word basic replacement if any common words match
+                const words = normalized.split(/\s+/);
+                let matchedAny = false;
+                const translatedWords = words.map(w => {
+                    const clean = w.replace(/[^a-z]/g, '');
+                    if (OFFLINE_DICT[clean]) {
+                        matchedAny = true;
+                        return OFFLINE_DICT[clean];
+                    }
+                    return w;
+                });
+                return matchedAny ? translatedWords.join(' ') : '';
+            }
+
+            /**
+             * Translate English text to Hindi using MyMemory API + Offline Fallback
+             */
+            async function translateEnglishToHindi(rawText, force = false) {
+                const query = rawText.trim();
+                if (!query) {
+                    hindiOutput.value = '';
+                    hindiCharCountEl.textContent = '0';
+                    translateStatus.textContent = 'Ready';
+                    translateStatus.className = 'truncate text-slate-400';
+                    lastTranslatedQuery = '';
+                    return '';
+                }
+
+                if (!force && query === lastTranslatedQuery && hindiOutput.value.trim()) {
+                    return hindiOutput.value.trim();
+                }
+
+                if (activeTranslateController) {
+                    activeTranslateController.abort();
+                }
+                activeTranslateController = new AbortController();
+
+                translateStatus.textContent = 'Translating...';
+                translateStatus.className = 'truncate text-amber-400 font-medium animate-pulse';
+
+                try {
+                    const chunks = splitTextIntoChunks(query, 450);
+                    const translatedParts = [];
+
+                    for (const part of chunks) {
+                        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(part)}&langpair=en|hi`;
+                        const response = await fetch(url, { signal: activeTranslateController.signal });
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const data = await response.json();
+                        if (data && data.responseData && data.responseData.translatedText) {
+                            translatedParts.push(data.responseData.translatedText);
+                        } else {
+                            throw new Error('Invalid translation response');
+                        }
+                    }
+
+                    const finalHindi = translatedParts.join(' ');
+                    hindiOutput.value = finalHindi;
+                    hindiCharCountEl.textContent = finalHindi.length;
+                    lastTranslatedQuery = query;
+
+                    translateStatus.textContent = 'Translated';
+                    translateStatus.className = 'truncate text-emerald-400 font-medium';
+                    return finalHindi;
+                } catch (err) {
+                    if (err.name === 'AbortError') {
+                        return '';
+                    }
+                    // Attempt offline dictionary fallback
+                    const offlineResult = offlineTranslateFallback(query);
+                    if (offlineResult) {
+                        hindiOutput.value = offlineResult;
+                        hindiCharCountEl.textContent = offlineResult.length;
+                        lastTranslatedQuery = query;
+                        translateStatus.textContent = 'Translated (Offline Dictionary)';
+                        translateStatus.className = 'truncate text-amber-300 font-medium';
+                        return offlineResult;
+                    }
+
+                    translateStatus.textContent = 'Offline / Translation Unavailable';
+                    translateStatus.className = 'truncate text-rose-400 font-medium';
+                    if (force) {
+                        showToast('Online translation fail hui — internet check karein.', 'error');
+                    }
+                    return '';
+                }
+            }
+
+            /**
+             * Split long text into manageable chunks (~160 chars for TTS, ~450 chars for API)
+             */
+            function splitTextIntoChunks(text, maxLen = 160) {
+                const rawSentences = text.match(/[^.!?।\n]+[.!?।\n]*/g) || [text];
+                const chunks = [];
+
+                rawSentences.forEach(sentence => {
+                    const trimmed = sentence.trim();
+                    if (!trimmed) return;
+
+                    if (trimmed.length <= maxLen) {
+                        chunks.push(trimmed);
+                    } else {
+                        const words = trimmed.split(/\s+/);
+                        let currentChunk = '';
+                        words.forEach(word => {
+                            if ((currentChunk + ' ' + word).trim().length <= maxLen) {
+                                currentChunk = (currentChunk + ' ' + word).trim();
+                            } else {
+                                if (currentChunk) chunks.push(currentChunk);
+                                currentChunk = word;
+                            }
+                        });
+                        if (currentChunk) chunks.push(currentChunk);
+                    }
+                });
+
+                return chunks;
+            }
+
+            /**
+             * Play next item in speechQueue sequentially ({ text, lang: 'en' | 'hi' })
+             */
+            function processSpeechQueue() {
+                if (!isQueuePlaying || speechQueue.length === 0) {
+                    isQueuePlaying = false;
+                    window.currentUtterance = null;
+                    updateUIState('idle');
+                    return;
+                }
+
+                const item = speechQueue.shift();
+                const utterance = new SpeechSynthesisUtterance(item.text);
+                window.currentUtterance = utterance; // Keep global reference to prevent GC bug
+
+                if (allVoices.length === 0) {
+                    allVoices = synth.getVoices();
+                }
+
+                if (item.lang === 'hi') {
+                    const selectedHiName = hiVoiceSelect.value;
+                    const matchedHi = allVoices.find(v => v.name === selectedHiName);
+                    if (matchedHi) {
+                        utterance.voice = matchedHi;
+                        utterance.lang = matchedHi.lang;
+                    } else {
+                        utterance.lang = 'hi-IN';
+                    }
+                } else {
+                    const selectedEnName = enVoiceSelect.value;
+                    const matchedEn = allVoices.find(v => v.name === selectedEnName);
+                    if (matchedEn) {
+                        utterance.voice = matchedEn;
+                        utterance.lang = matchedEn.lang;
+                    } else {
+                        utterance.lang = 'en-IN';
+                    }
+                }
+
+                utterance.rate = parseFloat(rateSlider.value) || 1;
+                utterance.pitch = parseFloat(pitchSlider.value) || 1;
+
+                utterance.onstart = () => {
+                    updateUIState('speaking', item.lang === 'hi' ? 'Speaking Hindi...' : 'Speaking English...');
+                };
+
+                utterance.onend = () => {
+                    if (isQueuePlaying) {
+                        processSpeechQueue();
+                    }
+                };
+
+                utterance.onerror = (e) => {
+                    if (e.error === 'interrupted' || e.error === 'canceled') {
+                        return;
+                    }
+                    isQueuePlaying = false;
+                    window.currentUtterance = null;
+                    updateUIState('idle');
+                };
+
+                synth.speak(utterance);
+            }
+
+            /**
+             * Enqueue & Play Language Segments with Chrome 50ms cancel/resume bug fix
+             */
+            function speakSegments(segments, isLiveWord = false) {
+                const queueItems = [];
+                segments.forEach(seg => {
+                    const clean = seg.text.trim();
+                    if (!clean) return;
+                    if (isLiveWord) {
+                        queueItems.push({ text: clean, lang: seg.lang });
+                    } else {
+                        splitTextIntoChunks(clean, 160).forEach(chunk => {
+                            queueItems.push({ text: chunk, lang: seg.lang });
+                        });
+                    }
+                });
+
+                if (queueItems.length === 0) return;
+
+                isQueuePlaying = false;
+                speechQueue = [];
+                if (synth.paused) {
+                    synth.resume();
+                }
+                synth.cancel();
+
+                const previewText = queueItems[0].text;
+                lastWordTextEl.textContent = previewText.length > 35 ? previewText.substring(0, 35) + '...' : previewText;
+
+                // 50ms delay after cancel() prevents Chrome/Android WebView from swallowing new utterance
+                setTimeout(() => {
+                    speechQueue = queueItems;
+                    isQueuePlaying = true;
+                    updateUIState('speaking', queueItems[0].lang === 'hi' ? 'Speaking Hindi...' : 'Speaking English...');
+                    processSpeechQueue();
+                }, 50);
+            }
+
+            /**
+             * Live Word Speak (on space/punctuation) & Debounced Auto-Translate on Input
+             */
+            textInput.addEventListener('input', () => {
+                const currentText = textInput.value;
+                updateCounts(currentText);
+
+                // 1. Live Word Speak on Space, Enter, or Punctuation
+                if (liveWordToggle.checked && currentText.length > previousText.length) {
+                    const lastChar = currentText.slice(-1);
+                    const prevLastChar = previousText.slice(-1);
+                    const triggerChars = [' ', '\n', '.', ',', '!', '?'];
+
+                    if (triggerChars.includes(lastChar) && !triggerChars.includes(prevLastChar)) {
+                        const trimmedBeforeDelimiter = currentText.slice(0, -1).trim();
+                        const words = trimmedBeforeDelimiter.split(/\s+/);
+                        const lastCompletedWord = words[words.length - 1];
+                        if (lastCompletedWord) {
+                            speakSegments([{ text: lastCompletedWord, lang: 'en' }], true);
+                        }
+                    }
+                }
+                previousText = currentText;
+
+                // 2. Debounced Auto-Translate (600ms after typing stops)
+                clearTimeout(translateDebounceTimer);
+                if (autoTranslateToggle.checked) {
+                    if (!currentText.trim()) {
+                        hindiOutput.value = '';
+                        hindiCharCountEl.textContent = '0';
+                        translateStatus.textContent = 'Ready';
+                        translateStatus.className = 'truncate text-slate-400';
+                        lastTranslatedQuery = '';
+                    } else {
+                        translateDebounceTimer = setTimeout(() => {
+                            translateEnglishToHindi(currentText, false);
+                        }, 600);
+                    }
+                }
+            });
+
+            hindiOutput.addEventListener('input', () => {
+                hindiCharCountEl.textContent = hindiOutput.value.length;
+            });
+
+            /**
+             * Update Word & Character Counters
+             */
+            function updateCounts(text) {
+                charCountEl.textContent = text.length;
+                const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+                wordCountEl.textContent = words.length;
+            }
+
+            // Slider Value Listeners
+            rateSlider.addEventListener('input', () => {
+                rateValue.textContent = `${parseFloat(rateSlider.value).toFixed(1)}x`;
+            });
+
+            pitchSlider.addEventListener('input', () => {
+                pitchValue.textContent = parseFloat(pitchSlider.value).toFixed(1);
+            });
+
+            // Manual Translate Now Button
+            translateNowBtn.addEventListener('click', () => {
+                if (!textInput.value.trim()) {
+                    showToast('Pehle English mein kuch type karein!', 'error');
+                    return;
+                }
+                clearTimeout(translateDebounceTimer);
+                translateEnglishToHindi(textInput.value, true);
+            });
+
+            // Copy Hindi Translation Button
+            copyHindiBtn.addEventListener('click', () => {
+                const hindiText = hindiOutput.value.trim();
+                if (!hindiText) {
+                    showToast('Copy karne ke liye Hindi text nahi hai.', 'error');
+                    return;
+                }
+                hindiOutput.select();
+                hindiOutput.setSelectionRange(0, hindiOutput.value.length);
+                try {
+                    document.execCommand('copy');
+                    showToast('Hindi translation copy ho gaya!', 'info');
+                } catch (e) {
+                    showToast('Text manually select karke copy karein.', 'error');
+                }
+            });
+
+            // Speak English Button
+            speakEnBtn.addEventListener('click', () => {
+                const enText = textInput.value.trim();
+                if (!enText) {
+                    showToast('Pehle English input box mein kuch type karein!', 'error');
+                    return;
+                }
+                speakSegments([{ text: enText, lang: 'en' }], false);
+            });
+
+            // Speak Hindi Button
+            speakHiBtn.addEventListener('click', async () => {
+                let hiText = hindiOutput.value.trim();
+                const enText = textInput.value.trim();
+
+                if (!hiText && enText) {
+                    hiText = await translateEnglishToHindi(enText, true);
+                }
+
+                if (!hiText) {
+                    showToast('Bolne ke liye pehle English likhein ya Hindi translation aane dein!', 'error');
+                    return;
+                }
+
+                speakSegments([{ text: hiText, lang: 'hi' }], false);
+            });
+
+            // Speak Both (English + Hindi) Button
+            speakBothBtn.addEventListener('click', async () => {
+                const enText = textInput.value.trim();
+                if (!enText) {
+                    showToast('Pehle English input box mein kuch type karein!', 'error');
+                    return;
+                }
+
+                let hiText = hindiOutput.value.trim();
+                if (!hiText || enText !== lastTranslatedQuery) {
+                    hiText = await translateEnglishToHindi(enText, true);
+                }
+
+                const segments = [{ text: enText, lang: 'en' }];
+                if (hiText) {
+                    segments.push({ text: hiText, lang: 'hi' });
+                }
+                speakSegments(segments, false);
+            });
+
+            // Pause / Resume
+            pauseBtn.addEventListener('click', () => {
+                if (synth.speaking && !isPaused) {
+                    synth.pause();
+                    updateUIState('paused');
+                } else if (isPaused) {
+                    synth.resume();
+                    updateUIState('speaking');
+                }
+            });
+
+            // Stop
+            stopBtn.addEventListener('click', () => {
+                isQueuePlaying = false;
+                speechQueue = [];
+                window.currentUtterance = null;
+                if (synth.paused) synth.resume();
+                synth.cancel();
+                updateUIState('idle');
+            });
+
+            // Clear All
+            clearBtn.addEventListener('click', () => {
+                clearTimeout(translateDebounceTimer);
+                if (activeTranslateController) activeTranslateController.abort();
+                isQueuePlaying = false;
+                speechQueue = [];
+                window.currentUtterance = null;
+                if (synth.paused) synth.resume();
+                synth.cancel();
+
+                textInput.value = '';
+                hindiOutput.value = '';
+                previousText = '';
+                lastTranslatedQuery = '';
+                lastWordTextEl.textContent = '-';
+                hindiCharCountEl.textContent = '0';
+                translateStatus.textContent = 'Ready';
+                translateStatus.className = 'truncate text-slate-400';
+                updateCounts('');
+                updateUIState('idle');
+                textInput.focus();
+            });
+
+            // English Sample Button
+            sampleBtn.addEventListener('click', async () => {
+                const sample = 'Hello! How are you doing today? Welcome to index.html, your smart bilingual voice translator.';
+                textInput.value = sample;
+                previousText = sample;
+                updateCounts(sample);
+                const hiText = await translateEnglishToHindi(sample, true);
+                const segments = [{ text: sample, lang: 'en' }];
+                if (hiText) segments.push({ text: hiText, lang: 'hi' });
+                speakSegments(segments, false);
+            });
+
+            /**
+             * Build clean standalone HTML string by resetting runtime states on a cloned DOM
+             */
+            function getCleanStandaloneHTML() {
+                const clonedDoc = document.documentElement.cloneNode(true);
+
+                clonedDoc.querySelectorAll('script').forEach(sc => {
+                    const src = sc.getAttribute('src') || '';
+                    if (src && !src.includes('tailwindcss.com')) {
+                        sc.remove();
+                    }
+                });
+
+                const clonedToast = clonedDoc.querySelector('#toast-container');
+                if (clonedToast) clonedToast.innerHTML = '';
+
+                const clonedModal = clonedDoc.querySelector('#fallback-modal');
+                if (clonedModal) {
+                    clonedModal.classList.add('hidden');
+                    clonedModal.classList.remove('flex');
+                }
+
+                const clonedFallbackBox = clonedDoc.querySelector('#fallback-code-box');
+                if (clonedFallbackBox) {
+                    clonedFallbackBox.value = '';
+                    clonedFallbackBox.textContent = '';
+                }
+
+                const clonedTextarea = clonedDoc.querySelector('#text-input');
+                if (clonedTextarea) {
+                    clonedTextarea.value = '';
+                    clonedTextarea.textContent = '';
+                }
+
+                const clonedHindi = clonedDoc.querySelector('#hindi-output');
+                if (clonedHindi) {
+                    clonedHindi.value = '';
+                    clonedHindi.textContent = '';
+                }
+
+                const clonedWordCount = clonedDoc.querySelector('#word-count');
+                if (clonedWordCount) clonedWordCount.textContent = '0';
+
+                const clonedCharCount = clonedDoc.querySelector('#char-count');
+                if (clonedCharCount) clonedCharCount.textContent = '0';
+
+                const clonedHindiCharCount = clonedDoc.querySelector('#hindi-char-count');
+                if (clonedHindiCharCount) clonedHindiCharCount.textContent = '0';
+
+                const clonedLastWord = clonedDoc.querySelector('#last-word-text');
+                if (clonedLastWord) clonedLastWord.textContent = '-';
+
+                const clonedTranslateStatus = clonedDoc.querySelector('#translate-status');
+                if (clonedTranslateStatus) {
+                    clonedTranslateStatus.textContent = 'Ready';
+                    clonedTranslateStatus.className = 'truncate text-slate-400';
+                }
+
+                const clonedStatusDot = clonedDoc.querySelector('#status-dot');
+                if (clonedStatusDot) clonedStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+
+                const clonedStatusText = clonedDoc.querySelector('#status-text');
+                if (clonedStatusText) {
+                    clonedStatusText.textContent = 'Ready to Speak';
+                    clonedStatusText.className = 'text-xs font-medium text-slate-300';
+                }
+
+                const clonedSoundWave = clonedDoc.querySelector('#sound-wave');
+                if (clonedSoundWave) {
+                    clonedSoundWave.classList.add('hidden');
+                    clonedSoundWave.classList.remove('flex');
+                }
+
+                const clonedPauseBtn = clonedDoc.querySelector('#pause-btn');
+                if (clonedPauseBtn) clonedPauseBtn.disabled = true;
+
+                const clonedPauseBtnText = clonedDoc.querySelector('#pause-btn-text');
+                if (clonedPauseBtnText) clonedPauseBtnText.textContent = 'Pause';
+
+                const clonedStopBtn = clonedDoc.querySelector('#stop-btn');
+                if (clonedStopBtn) clonedStopBtn.disabled = true;
+
+                const clonedEnVoiceSelect = clonedDoc.querySelector('#en-voice-select');
+                if (clonedEnVoiceSelect) {
+                    clonedEnVoiceSelect.innerHTML = '<option value="">Loading voices...</option>';
+                }
+
+                const clonedHiVoiceSelect = clonedDoc.querySelector('#hi-voice-select');
+                if (clonedHiVoiceSelect) {
+                    clonedHiVoiceSelect.innerHTML = '<option value="">Loading voices...</option>';
+                }
+
+                return '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            }
+
+            // One-Click Clean Download of Self-Contained index.html with Sandboxed iFrame Fallback
+            downloadAppBtn.addEventListener('click', () => {
+                try {
+                    const htmlContent = getCleanStandaloneHTML();
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = url;
+                    downloadLink.download = 'index.html';
+                    downloadLink.rel = 'noopener';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    showToast('index.html download shuru ho gaya hai!', 'info');
+
+                    fallbackCodeBox.value = htmlContent;
+                    if (window.self !== window.top) {
+                        setTimeout(() => {
+                            fallbackModal.classList.remove('hidden');
+                            fallbackModal.classList.add('flex');
+                        }, 600);
+                    }
+                } catch (err) {
+                    const htmlContent = getCleanStandaloneHTML();
+                    fallbackCodeBox.value = htmlContent;
+                    fallbackModal.classList.remove('hidden');
+                    fallbackModal.classList.add('flex');
+                    showToast('Direct download blocked hai — neeche se code copy karein.', 'error');
+                }
+            });
+
+            // Fallback Modal Controls
+            closeModalBtn.addEventListener('click', () => {
+                fallbackModal.classList.add('hidden');
+                fallbackModal.classList.remove('flex');
+            });
+
+            copyCodeBtn.addEventListener('click', () => {
+                fallbackCodeBox.select();
+                fallbackCodeBox.setSelectionRange(0, fallbackCodeBox.value.length);
+                try {
+                    document.execCommand('copy');
+                    showToast('Poora index.html code copy ho gaya hai!', 'info');
+                } catch (e) {
+                    showToast('Box se code manually select karke copy karein.', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
